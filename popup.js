@@ -11,6 +11,9 @@ function render() {
   document.body.classList.toggle('off', !s.enabled);
   $('statusText').textContent = s.enabled ? 'Muting the noise' : 'MuteBot is off';
   $('botsRow').classList.toggle('disabled', !!s.comments);
+  $('botsHint').textContent = s.comments
+    ? 'Comments are fully muted right now. Turn off "Comments & replies" to use this.'
+    : 'Showing comments, minus accounts with no profile picture';
   const box = $('sites');
   box.innerHTML = '';
   Object.keys(NAMES).forEach(k => {
