@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MuteBot",
   "short_name": "MuteBot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mute the internet. Hide comments, replies and like counts on YouTube, X, Threads, Instagram, Facebook and more. Free forever.",
   "author": "AuraBot",
   "permissions": ["storage"],

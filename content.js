@@ -30,6 +30,21 @@
     b.querySelectorAll('span').forEach(x => { if (!x.children.length && NUM.test(x.textContent.trim())) tag(x, 'mb-n'); });
   });
 
+  // Text that belongs to the element itself (ignores child icons), e.g. "1.8K views" next to a chevron.
+  const ownText = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  const tagByOwnText = (words, rx, kind = 'mb-n') =>
+    xp('//*[' + words.map(w => `text()[contains(., "${w}")]`).join(' or ') + ']')
+      .forEach(e => { if (rx.test(ownText(e))) tag(e, kind); });
+  // Numbers (and "35 reactions") near a post's action buttons. Climbs from each button until it finds them.
+  const COUNT_RX = /^[\d,.]+\s*[KkMmBb]?(\s+(comments?|reposts?|reactions?|likes?|shares?|views?))?$/;
+  const isCount = e => e.childElementCount === 0 && COUNT_RX.test(e.textContent.trim());
+  const tagNumsNear = (buttonSel, maxUp = 6) => document.querySelectorAll(buttonSel).forEach(b => {
+    let e = b;
+    for (let i = 0; i < maxUp && e; i++) { e = e.parentElement; if (e && [...e.querySelectorAll('span,p,div')].some(isCount)) break; }
+    if (!e || e === document.body) return;
+    [...e.querySelectorAll('span,p,div')].filter(isCount).filter(x => !x.closest('[data-mb-c]')).forEach(x => tag(x, 'mb-n'));
+  });
+
   // Number next to an icon button (likes, replies, reposts, shares).
   const tagCountsNearIcons = (labels) => {
     const sel = labels.map(l => `svg[aria-label="${l}"]`).join(',');
@@ -66,8 +81,16 @@
       },
       mark() {
         // "1.2M views" / "3K watching" under every video thumbnail
-        xp('//span[contains(text()," view") or contains(text()," watching") or normalize-space(text())="No views"]').forEach(s => {
-          if (/^([\d.,]+\s*[KkMmBb]?\s+(views?|watching)|No views)$/.test(s.textContent.trim())) tag(s, 'mb-n');
+        tagByOwnText([' view', ' watching', 'No views', ' hype point'], /^([\d.,]+\s*[KkMmBb]?\s+(views?|watching|hype points?)|No views)$/);
+        // New sidebar layout shows views as a bare number next to a play icon
+        document.querySelectorAll('yt-content-metadata-view-model span, #metadata-line span').forEach(x => {
+          if (!x.children.length && NUM.test(x.textContent.trim())) tag(x, 'mb-n');
+        });
+        // "Hype this video" panel total
+        tagByOwnText(['Hype this video'], /^Hype this video$/, 'mb-hy');
+        document.querySelectorAll('[data-mb-hy]').forEach(h => {
+          const box = h.parentElement && h.parentElement.parentElement;
+          if (box) box.querySelectorAll('span,div,p').forEach(x => { if (!x.children.length && NUM.test(x.textContent.trim())) tag(x, 'mb-n'); });
         });
       }
     },
@@ -127,9 +150,7 @@
         xp('//span[normalize-space(text())="Show replies" or normalize-space(text())="View more replies" or normalize-space(text())="Show more replies"]')
           .forEach(s => tag(s.closest('[role="button"]') || s.parentElement, 'mb-c'));
         // "13.1M views" / "14,762 views"
-        xp('//*[not(*) and (contains(text()," views") or contains(text()," view"))]').forEach(s => {
-          if (/^[\d.,]+\s*[KkMmBb]?\s+views?$/.test(s.textContent.trim())) tag(s, 'mb-n');
-        });
+        tagByOwnText([' view'], /^[\d.,]+\s*[KkMmBb]?\s+views?$/);
         // Threads action buttons have no labels: a button whose text is only a number is a count.
         NUM_BTN(document);
         tagCountsNearIcons(['Like', 'Unlike', 'Reply', 'Comment', 'Repost', 'Share']);
@@ -182,6 +203,14 @@
         });
         xp('//span[starts-with(normalize-space(.),"View more comments") or starts-with(normalize-space(.),"View all") or contains(normalize-space(.)," replies") or contains(normalize-space(.)," reply")]')
           .forEach(s => { const b = s.closest('[role="button"]'); if (b && b.textContent.length < 60) tag(b, 'mb-c'); });
+        // "View hidden comments" row and its "14 of 52" counter
+        tagByOwnText(['View hidden comments'], /^View hidden comments$/, 'mb-hc');
+        document.querySelectorAll('[data-mb-hc]').forEach(h => {
+          let row = h; for (let i = 0; i < 4 && row.parentElement; i++) { row = row.parentElement; if (/\d+ of \d+/.test(row.innerText)) break; }
+          tag(row, 'mb-c');
+        });
+        // Bare numbers next to Like / Comment / Share
+        tagNumsNear('[aria-label^="React with Like to"], [aria-label^="Comment on "], [aria-label^="Share "], [aria-label^="Like: "], [role="button"][aria-label="Like"], [role="button"][aria-label^="Leave a comment"]', 5);
       }
     },
 
@@ -189,9 +218,18 @@
       hosts: ['reddit.com'],
       css: {
         comments: ['shreddit-comment-tree', '#comment-tree', '.commentarea', 'shreddit-comments-sort-dropdown'],
-        counts: ['.score', '.likes', '.dislikes', '.unvoted .score']
+        counts: ['.score', '.likes', '.dislikes', '.unvoted .score', 'shreddit-post faceplate-number']
       },
-      mark() {}
+      mark() {
+        // New Reddit keeps vote and comment numbers inside each post's shadow DOM, out of CSS reach.
+        const hideN = root.hasAttribute('data-mb-on') && root.hasAttribute('data-mb-counts');
+        document.querySelectorAll('shreddit-post, shreddit-comment').forEach(p => {
+          const sr = p.shadowRoot; if (!sr) return;
+          sr.querySelectorAll('faceplate-number, [data-post-click-location="comments-button"] span').forEach(n => {
+            if (NUM.test(n.textContent.trim()) || n.tagName === 'FACEPLATE-NUMBER') n.style.visibility = hideN ? 'hidden' : '';
+          });
+        });
+      }
     },
 
     tiktok: {
@@ -213,7 +251,16 @@
         comments: ['.comments-comments-list', '.comments-comment-list__container', 'article.comments-comment-entity', '.comments-comment-item'],
         counts: ['.social-details-social-counts']
       },
-      mark() {}
+      mark() {
+        // 2026 layout has scrambled class names. Each comment has a "View more options for X's comment."
+        // button; climb to the block just under the post's own Comment button = the comment section.
+        document.querySelectorAll('button[aria-label$="’s comment."], button[aria-label$="\'s comment."]').forEach(b => {
+          let e = b;
+          while (e.parentElement && e.parentElement !== document.body && !e.parentElement.querySelector('button[aria-label="Comment"]')) e = e.parentElement;
+          if (e.parentElement && e.parentElement !== document.body) tag(e, 'mb-c');
+        });
+        tagNumsNear('button[aria-label="Comment"]', 6);
+      }
     }
   };
 
@@ -243,6 +290,7 @@
     root.toggleAttribute('data-mb-comments', !!settings.comments);
     root.toggleAttribute('data-mb-counts', !!settings.counts);
     root.toggleAttribute('data-mb-bots', !!settings.bots);
+    try { site.mark(); } catch (e) {}
     report();
   };
 

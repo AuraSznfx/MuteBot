@@ -26,8 +26,8 @@ The icon badge shows how many comments were muted on the page you are on.
 | Threads | Tested |
 | Instagram | Tested |
 | YouTube | Tested |
-| X / Twitter | Built, needs a signed-in test |
-| Facebook, TikTok, Reddit, LinkedIn | Beta |
+| LinkedIn, Facebook | Tested (v0.1.1) |
+| X / Twitter, Reddit, TikTok | Beta |
 
 Social sites change their pages often, so rules get updated over time.
 
