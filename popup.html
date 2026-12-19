@@ -5,46 +5,97 @@
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="icons/48.png" alt="" width="32" height="32">
-      <div>
-        <h1>MuteBot</h1>
-        <p class="by">by AuraBot</p>
-      </div>
-    </div>
-    <label class="switch big" title="Turn MuteBot on or off">
-      <input type="checkbox" id="enabled"><span></span>
-    </label>
-  </header>
-
-  <div class="status" id="status">
-    <span class="dot"></span><span id="statusText">Muting the noise</span>
+  <!-- Parent lock: shown when a PIN is set -->
+  <div class="lock" id="lock" hidden>
+    <img src="icons/128.png" alt="" width="56" height="56">
+    <h2>Parent lock</h2>
+    <p>Enter the parent PIN to change MuteBot settings.</p>
+    <input id="lockPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+    <button class="gold" id="unlockBtn">Unlock</button>
+    <small class="err" id="lockErr" hidden>Wrong PIN. Try again.</small>
+    <small class="forgot">Forgot it? Remove and reinstall MuteBot to reset.</small>
   </div>
-  <div class="counter" id="counter" hidden><strong id="count">0</strong> <span id="countLabel">comments muted on this page</span></div>
 
-  <section>
-    <h2>What to mute</h2>
-    <div class="row">
-      <div><b>Comments &amp; replies</b><small>See the post, skip the opinions</small></div>
-      <label class="switch"><input type="checkbox" id="comments"><span></span></label>
-    </div>
-    <div class="row">
-      <div><b>Likes, views &amp; counts</b><small>Judge it yourself, not by the numbers</small></div>
-      <label class="switch"><input type="checkbox" id="counts"><span></span></label>
-    </div>
-    <div class="row" id="botsRow">
-      <div><b>Bot filter</b><small id="botsHint">When comments are on, hide accounts with no profile picture</small></div>
-      <label class="switch"><input type="checkbox" id="bots"><span></span></label>
-    </div>
-  </section>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <img src="icons/48.png" alt="" width="32" height="32">
+        <div>
+          <h1>MuteBot</h1>
+          <p class="by">by AuraBot</p>
+        </div>
+      </div>
+      <label class="switch big" title="Turn MuteBot on or off">
+        <input type="checkbox" id="enabled"><span></span>
+      </label>
+    </header>
 
-  <section>
-    <h2>Where</h2>
-    <div class="sites" id="sites"></div>
-  </section>
+    <div class="status" id="status">
+      <span class="dot"></span><span id="statusText">Muting the noise</span>
+    </div>
+    <div class="counter" id="counter" hidden><strong id="count">0</strong> <span id="countLabel">comments muted on this page</span></div>
 
-  <footer>Free forever. No ads. No tracking. No account.<br><em>Your internet. Your rules.</em></footer>
+    <section class="kids" id="kidsCard">
+      <div class="row">
+        <div><b>🛡️ Kids Mode</b><small id="kidsHint">Comments, counts, YouTube rabbit holes and bad words all off. Locked with a parent PIN.</small></div>
+        <label class="switch"><input type="checkbox" id="kids"><span></span></label>
+      </div>
+      <div class="pinSetup" id="pinSetup" hidden>
+        <small>Set a parent PIN (4 to 8 digits). Kids will need it to change anything.</small>
+        <div class="pinRow">
+          <input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" autocomplete="off">
+          <input id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Repeat" autocomplete="off">
+        </div>
+        <div class="pinRow">
+          <button class="gold" id="savePin">Save PIN</button>
+          <button class="ghost" id="cancelPin">Cancel</button>
+        </div>
+        <small class="err" id="pinErr" hidden></small>
+      </div>
+      <div class="pinLinks" id="pinLinks" hidden>
+        <button class="link" id="changePin">Change PIN</button>
+        <button class="link" id="removePin">Remove PIN</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>What to mute</h2>
+      <div class="row">
+        <div><b>Comments &amp; replies</b><small>See the post, skip the opinions</small></div>
+        <label class="switch"><input type="checkbox" id="comments"><span></span></label>
+      </div>
+      <div class="row">
+        <div><b>Likes, views &amp; counts</b><small>Judge it yourself, not by the numbers</small></div>
+        <label class="switch"><input type="checkbox" id="counts"><span></span></label>
+      </div>
+      <div class="row" id="botsRow">
+        <div><b>Bot filter</b><small id="botsHint">When comments are on, hide accounts with no profile picture</small></div>
+        <label class="switch"><input type="checkbox" id="bots"><span></span></label>
+      </div>
+      <div class="row">
+        <div><b>No rabbit holes</b><small>YouTube: no Shorts, no suggested videos, autoplay off</small></div>
+        <label class="switch"><input type="checkbox" id="calm"><span></span></label>
+      </div>
+      <div class="row">
+        <div><b>Bad-word filter</b><small>Swear words turn into dots, on every page MuteBot runs on</small></div>
+        <label class="switch"><input type="checkbox" id="words"><span></span></label>
+      </div>
+    </section>
+
+    <section id="thisSite" hidden>
+      <h2>This site <span class="host" id="hostName"></span></h2>
+      <button class="gold wide" id="addSite" hidden>Mute comments on this site</button>
+      <button class="ghost wide" id="pickBtn" hidden>✋ Hide something on this page</button>
+      <button class="link" id="resetPicks" hidden>Show the <span id="pickCount">0</span> things I hid here</button>
+    </section>
+
+    <section>
+      <h2>Where</h2>
+      <div class="sites" id="sites"></div>
+    </section>
+
+    <footer>Free forever. No ads. No tracking. No account.<br><em>Your internet. Your rules.</em></footer>
+  </div>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -11,8 +11,18 @@
     comments: true, // hide comments and replies
     counts: true,   // hide likes, views and other numbers
     bots: true,     // when comments are showing: hide accounts with no profile picture
-    sites: { youtube: true, x: true, threads: true, instagram: true, facebook: true, reddit: true, tiktok: true, linkedin: true }
+    calm: false,    // YouTube: no Shorts, no recommended sidebar, no end screens, autoplay off
+    words: false,   // blur swear words on the page
+    kids: false,    // Kids Mode: forces everything above on (PIN protected in the popup)
+    pin: '',
+    picked: {},     // host -> CSS selectors the user clicked to hide ("Hide something on this page")
+    sites: { youtube: true, x: true, threads: true, instagram: true, facebook: true, reddit: true, tiktok: true, linkedin: true,
+             twitch: true, kick: true, pinterest: true, news: true, other: true }
   };
+  // Kids Mode overrides the individual switches.
+  const effective = s => s.kids
+    ? { ...s, enabled: true, comments: true, counts: true, calm: true, words: true, sites: Object.fromEntries(Object.keys(s.sites).map(k => [k, true])) }
+    : s;
 
   const NUM = /^[\d.,]+\s*[KkMmBb]?$/;
   const IG_DEFAULT_AVATAR = '44884218_345707102882519_2446069589734326272_n';
@@ -77,6 +87,14 @@
           '#comments-button .yt-spec-button-shape-with-label__label',
           'reel-action-bar-view-model .yt-spec-button-shape-with-label__label',
           'ytd-comments-header-renderer #count'
+        ],
+        calm: [
+          'ytd-reel-shelf-renderer', 'ytd-rich-shelf-renderer[is-shorts]', 'ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])',
+          'ytd-guide-entry-renderer:has(a[title="Shorts"])', 'ytd-mini-guide-entry-renderer[aria-label="Shorts"]',
+          'yt-chip-cloud-chip-renderer:has(yt-formatted-string[title="Shorts"])', 'grid-shelf-view-model',
+          'ytd-watch-flexy #secondary #related', 'ytd-watch-next-secondary-results-renderer',
+          '.ytp-endscreen-content', '.ytp-ce-element', '.ytp-autonav-endscreen-countdown-overlay', '.ytp-fullscreen-grid',
+          'ytd-reel-video-renderer', 'ytd-shorts'
         ]
       },
       mark() {
@@ -86,6 +104,12 @@
         document.querySelectorAll('yt-content-metadata-view-model span, #metadata-line span').forEach(x => {
           if (!x.children.length && NUM.test(x.textContent.trim())) tag(x, 'mb-n');
         });
+        // No rabbit holes: switch YouTube's autoplay off once per page
+        if (root.hasAttribute('data-mb-on') && root.hasAttribute('data-mb-calm')) {
+          const ap = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
+          if (ap && !ap.dataset.mbDone) { ap.dataset.mbDone = '1'; ap.click(); }
+          if (/^\/shorts\//.test(location.pathname)) location.replace('/');
+        }
         // "Hype this video" panel total
         tagByOwnText(['Hype this video'], /^Hype this video$/, 'mb-hy');
         document.querySelectorAll('[data-mb-hy]').forEach(h => {
@@ -261,12 +285,63 @@
         });
         tagNumsNear('button[aria-label="Comment"]', 6);
       }
+    },
+
+    twitch: {
+      hosts: ['twitch.tv'],
+      css: {
+        comments: ['.chat-shell', '.stream-chat', '[data-test-selector="chat-scrollable-area__message-container"]', '.right-column--theatre .chat-room', 'section[data-test-selector="chat-room-component-layout"]', '.video-chat'],
+        counts: ['[data-a-target="animated-channel-viewers-count"]', 'p[data-a-target="animated-channel-viewers-count"]', '.tw-media-card-stat', '[data-a-target="preview-card-channel-link"] + div p']
+      },
+      mark() {}
+    },
+
+    kick: {
+      hosts: ['kick.com'],
+      css: {
+        comments: ['#chatroom', '#channel-chatroom', '[data-chat-entry]', '#chatroom-messages'],
+        counts: ['[data-testid="viewer-count"]']
+      },
+      mark() { tagByOwnText([' viewer', ' watching'], /^[\d.,]+\s*[KkMm]?\s+(viewers?|watching)$/); }
+    },
+
+    pinterest: {
+      hosts: ['pinterest.com'],
+      css: {
+        comments: ['[data-test-id="comment-list"]', '[data-test-id="comments"]', '[data-test-id="unauth-comments"]', '[data-test-id="closeup-comments"]', '[data-test-id="canonical-comments"]'],
+        counts: ['[data-test-id="reaction-count"]', '[data-test-id="pin-reaction-count"]']
+      },
+      mark() {}
+    },
+
+    // News sites and blogs: most use the same few comment systems (Disqus, OpenWeb, Viafoura, Coral).
+    news: {
+      hosts: ['cnn.com', 'foxnews.com', 'nypost.com', 'dailymail.co.uk', 'usatoday.com', 'washingtonpost.com', 'nytimes.com',
+              'theguardian.com', 'news.yahoo.com', 'sports.yahoo.com', 'finance.yahoo.com', 'msn.com', 'nbcnews.com', 'foxbusiness.com', 'newsweek.com', 'independent.co.uk',
+              'medium.com', 'substack.com'],
+      css: { comments: [], counts: [] },
+      mark() {}
     }
   };
 
+  // Comment systems shared by thousands of sites. Used for news sites and any site the user adds.
+  const COMMON_COMMENTS = [
+    '#disqus_thread', 'iframe[src*="disqus.com"]',
+    '[id^="spot-im"]', '[data-spotim-module]', '[data-spot-im-module-default-area]', 'iframe[src*="spot.im"]', '[data-openweb-ad]', '[id*="openweb"]', 'div[data-ow-module]',
+    'vf-conversations', '.vf-comments', '[data-viafoura]', '.viafoura',
+    '#coral_thread', '#coral-thread', 'iframe[src*="coral"]', '[id^="coral"]',
+    '.fb-comments', 'iframe[src*="facebook.com/plugins/comments"]',
+    '#comments', '#comment-section', '#commentsContainer', '.comments-section', '.comment-section', '.article-comments', '.comments-container',
+    'section#comments', '[data-testid="comments"]', '[data-component="comments"]', '.js-comments', '.comments-page', '.comments-list',
+    'button[aria-label^="responses"]', '[data-testid="responses"]', '.post-comments', '#yc-comments', '.ya-comments', '#commentsSection',
+    '.cmt-container', '.dms-comments', '.comments-wrapper'
+  ];
+  SITES.news.css.comments = COMMON_COMMENTS;
+  // Any other site the user turns on with "Mute comments on this site"
+  SITES.other = { hosts: [], css: { comments: COMMON_COMMENTS, counts: [] }, mark() {} };
+
   const host = location.hostname.replace(/^www\.|^m\.|^mobile\./, '');
-  const siteKey = Object.keys(SITES).find(k => SITES[k].hosts.some(h => host === h || host.endsWith('.' + h)));
-  if (!siteKey) return;
+  const siteKey = Object.keys(SITES).find(k => SITES[k].hosts.some(h => host === h || host.endsWith('.' + h))) || 'other';
   const site = SITES[siteKey];
 
   let settings = DEFAULTS;
@@ -279,19 +354,110 @@
   hide(`${on}[data-mb-comments]`, ['[data-mb-c]', ...site.css.comments]);
   hide(`${on}[data-mb-counts]`, ['[data-mb-n]', ...site.css.counts]);
   hide(`${on}[data-mb-bots]:not([data-mb-comments])`, ['[data-mb-b]']);
+  hide(`${on}[data-mb-calm]`, site.css.calm || []);
+  rules.push(`${on}[data-mb-picking] [data-mb-hover]{outline:3px solid #C9A227!important;outline-offset:-3px!important;cursor:crosshair!important}`);
   const style = document.createElement('style');
   style.id = 'mutebot-style';
   style.textContent = rules.join('\n');
   (document.head || root).appendChild(style);
+  // Things the user clicked to hide on this site
+  const pickedStyle = document.createElement('style');
+  pickedStyle.id = 'mutebot-picked';
+  (document.head || root).appendChild(pickedStyle);
+  const pickedKey = host;
 
+  const validSel = q => { try { document.querySelector(q); return true; } catch (e) { return false; } };
   const apply = () => {
-    const active = settings.enabled && settings.sites[siteKey] !== false;
-    root.toggleAttribute('data-mb-on', active);
-    root.toggleAttribute('data-mb-comments', !!settings.comments);
-    root.toggleAttribute('data-mb-counts', !!settings.counts);
-    root.toggleAttribute('data-mb-bots', !!settings.bots);
+    const eff = effective(settings);
+    const picks = ((settings.picked && settings.picked[pickedKey]) || []).filter(validSel);
+    pickedStyle.textContent = picks.length ? `${on} :is(${picks.join(',')}){display:none!important}` : '';
+    root.toggleAttribute('data-mb-on', !!eff.enabled && eff.sites[siteKey] !== false);
+    root.toggleAttribute('data-mb-comments', !!eff.comments);
+    root.toggleAttribute('data-mb-counts', !!eff.counts);
+    root.toggleAttribute('data-mb-bots', !!eff.bots);
+    root.toggleAttribute('data-mb-calm', !!eff.calm);
+    root.toggleAttribute('data-mb-words', !!eff.words);
     try { site.mark(); } catch (e) {}
+    censor();
     report();
+  };
+
+  // ---- Bad-word filter: swaps swear words for dots in the page text (never inside text boxes) ----
+  // Word list is base64 so the source code itself stays clean to read.
+  const BAD = atob('ZnVjayBmdWNraW5nIGZ1Y2tlZCBmdWNrZXIgbW90aGVyZnVja2VyIHNoaXQgc2hpdHR5IGJ1bGxzaGl0IGJpdGNoIGJpdGNoZXMgYXNzaG9sZSBiYXN0YXJkIGRpY2sgZGlja2hlYWQgcHVzc3kgY3VudCBzbHV0IHdob3JlIG5pZ2dhIG5pZ2dlciBmYWdnb3QgZmFnIHJldGFyZCByZXRhcmRlZCBkYW1uIGdvZGRhbW4gY3JhcCBwaXNzIHBpc3NlZCBjb2NrIHR3YXQgd2Fua2VyIGRvdWNoZSBkb3VjaGViYWcgamFja2FzcyBkdW1iYXNzIGt5cw==').split(' ');
+  const BAD_RX = new RegExp('\\b(' + BAD.join('|') + ')\\b', 'gi');
+  const original = new Map(); // text node -> original text, so turning the filter off restores the page
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE|PRE)$/;
+  const censor = () => {
+    const onWords = root.hasAttribute('data-mb-on') && root.hasAttribute('data-mb-words');
+    if (!onWords) {
+      if (original.size) { original.forEach((t, n) => { if (n.isConnected) n.textContent = t; }); original.clear(); }
+      return;
+    }
+    if (!document.body) return;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => {
+        const p = n.parentElement;
+        if (!p || SKIP.test(p.tagName) || p.isContentEditable) return NodeFilter.FILTER_REJECT;
+        BAD_RX.lastIndex = 0;
+        return BAD_RX.test(n.textContent) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    const hits = [];
+    while (w.nextNode()) hits.push(w.currentNode);
+    hits.forEach(n => {
+      if (!original.has(n)) original.set(n, n.textContent);
+      n.textContent = n.textContent.replace(BAD_RX, m => m[0] + '•'.repeat(m.length - 1));
+    });
+  };
+
+  // ---- "Hide something on this page": hover to highlight, click to hide, Esc to stop ----
+  let picking = false, hovered = null, banner = null;
+  const cssPath = el => {
+    if (el.id && !/\d{3,}/.test(el.id) && validSel('#' + CSS.escape(el.id))) return '#' + CSS.escape(el.id);
+    const parts = [];
+    for (let e = el; e && e !== document.body && parts.length < 6; e = e.parentElement) {
+      if (e.id && !/\d{3,}/.test(e.id)) { parts.unshift('#' + CSS.escape(e.id)); break; }
+      const tagName = e.tagName.toLowerCase();
+      const sib = e.parentElement ? [...e.parentElement.children].filter(c => c.tagName === e.tagName) : [];
+      parts.unshift(sib.length > 1 ? `${tagName}:nth-of-type(${sib.indexOf(e) + 1})` : tagName);
+    }
+    return parts.join(' > ');
+  };
+  const onOver = e => { if (hovered) hovered.removeAttribute('data-mb-hover'); hovered = e.target; if (hovered !== banner) hovered.setAttribute('data-mb-hover', ''); };
+  const stopPicking = () => {
+    picking = false; root.removeAttribute('data-mb-picking');
+    if (hovered) hovered.removeAttribute('data-mb-hover');
+    document.removeEventListener('mouseover', onOver, true);
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('keydown', onKey, true);
+    if (banner) banner.remove(); banner = null;
+  };
+  const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); stopPicking(); } };
+  const onClick = e => {
+    if (e.target === banner) return;
+    e.preventDefault(); e.stopPropagation();
+    const q = cssPath(e.target);
+    stopPicking();
+    if (!q || !hasChrome) return;
+    chrome.storage.sync.get({ picked: {} }, v => {
+      const picked = v.picked || {};
+      const list = picked[pickedKey] || [];
+      if (!list.includes(q)) list.push(q);
+      picked[pickedKey] = list.slice(-40);
+      chrome.storage.sync.set({ picked });
+    });
+  };
+  const startPicking = () => {
+    if (picking) return;
+    picking = true; root.setAttribute('data-mb-picking', '');
+    banner = document.createElement('div');
+    banner.textContent = 'MuteBot: click anything to hide it. Press Esc to cancel.';
+    banner.style.cssText = 'position:fixed;z-index:2147483647;top:12px;left:50%;transform:translateX(-50%);background:#0B0B0F;color:#E8C766;border:1px solid #C9A227;border-radius:10px;padding:10px 16px;font:600 13px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);pointer-events:none';
+    document.documentElement.appendChild(banner);
+    document.addEventListener('mouseover', onOver, true);
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKey, true);
   };
 
   // How many comments are hidden on this page (for the popup and the icon badge).
@@ -320,7 +486,9 @@
       document.querySelectorAll('[data-mb-c],[data-mb-n],[data-mb-b]').forEach(el => { el.removeAttribute('data-mb-c'); el.removeAttribute('data-mb-n'); el.removeAttribute('data-mb-b'); });
     }
     try { site.mark(); } catch (e) {}
+    censor();
     if (!document.getElementById('mutebot-style')) (document.head || root).appendChild(style);
+    if (!document.getElementById('mutebot-picked')) (document.head || root).appendChild(pickedStyle);
     report();
   };
 
@@ -331,12 +499,13 @@
 
   const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
   if (hasChrome) {
-    chrome.storage.sync.get(DEFAULTS, s => { settings = { ...DEFAULTS, ...s, sites: { ...DEFAULTS.sites, ...(s.sites || {}) } }; apply(); });
+    chrome.storage.sync.get(DEFAULTS, s => { settings = { ...DEFAULTS, ...s, sites: { ...DEFAULTS.sites, ...(s.sites || {}) }, picked: s.picked || {} }; apply(); });
     chrome.storage.onChanged.addListener(() => {
-      chrome.storage.sync.get(DEFAULTS, s => { settings = { ...DEFAULTS, ...s, sites: { ...DEFAULTS.sites, ...(s.sites || {}) } }; apply(); });
+      chrome.storage.sync.get(DEFAULTS, s => { settings = { ...DEFAULTS, ...s, sites: { ...DEFAULTS.sites, ...(s.sites || {}) }, picked: s.picked || {} }; apply(); });
     });
     chrome.runtime.onMessage.addListener((msg, _s, reply) => {
-      if (msg && msg.type === 'mb-get-count') reply({ count: hiddenCount(), site: siteKey });
+      if (msg && msg.type === 'mb-get-count') reply({ count: hiddenCount(), site: siteKey, host: pickedKey, picks: ((settings.picked || {})[pickedKey] || []).length });
+      if (msg && msg.type === 'mb-pick') { startPicking(); reply({ ok: true }); }
     });
   }
   apply();

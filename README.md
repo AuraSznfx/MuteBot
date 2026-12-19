@@ -6,7 +6,7 @@ MuteBot is a free Chrome extension that hides comments, replies and like/view co
 
 Free forever. No ads. No tracking. No account.
 
-<p align="center"><img src="docs/popup.png" width="320" alt="MuteBot popup"></p>
+<p align="center"><img src="docs/popup.png" width="300" alt="MuteBot popup"> &nbsp; <img src="docs/kids.png" width="300" alt="MuteBot Kids Mode"></p>
 
 ## What it does
 
@@ -15,7 +15,12 @@ Free forever. No ads. No tracking. No account.
 | Comments & replies | Hides comment sections and reply threads. The post itself stays. |
 | Likes, views & counts | Hides like, view, repost and subscriber numbers, so you judge things yourself. |
 | Bot filter | When comments are on, hides replies from accounts with no profile picture. |
+| No rabbit holes | YouTube with no Shorts, no suggested videos and autoplay off. |
+| Bad-word filter | Swear words on the page turn into dots. |
+| **Kids Mode** | Turns all of the above on and locks the settings behind a parent PIN. |
 | Per-site switches | Turn MuteBot on or off for each site. |
+| Mute comments on this site | Turn MuteBot on for any other website, with your permission, one site at a time. |
+| Hide something on this page | Click anything you never want to see again. MuteBot remembers it for that site. |
 
 The icon badge shows how many comments were muted on the page you are on.
 
@@ -26,14 +31,15 @@ The icon badge shows how many comments were muted on the page you are on.
 | Threads | Tested |
 | Instagram | Tested |
 | YouTube | Tested |
-| LinkedIn, Facebook | Tested (v0.1.1) |
-| X / Twitter, Reddit, TikTok | Beta |
+| LinkedIn, Facebook, Reddit | Tested |
+| Twitch, Kick, Pinterest, news sites, Medium, Substack | New in v0.2, beta |
+| X / Twitter, TikTok | Beta |
 
 Social sites change their pages often, so rules get updated over time.
 
 ## Privacy
 
-MuteBot runs entirely inside your browser. It does not collect, store or send any data. The only permission it asks for is `storage`, to remember your switches. It only runs on the sites listed above.
+MuteBot runs entirely inside your browser. It does not collect or send any data, and it has no analytics or ads. It saves your switches (and your parent PIN, only as a one-way hash) with Chrome's own extension storage. It runs only on the sites listed above and on sites you add yourself, each with your permission. Full policy: [PRIVACY.md](PRIVACY.md).
 
 ## Install (developer mode, before the Chrome Web Store listing)
 
