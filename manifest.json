@@ -3,7 +3,7 @@
   "name": "MuteBot",
   "short_name": "MuteBot",
   "version": "0.2.0",
-  "description": "Mute the internet. Hide comments, likes and view counts, stop YouTube rabbit holes and blur bad words. Kids Mode with a parent PIN. Free, private, no tracking.",
+  "description": "Hide comments, likes and view counts. Kids Mode with a parent PIN blocks YouTube rabbit holes and bad words. Free, no tracking.",
   "author": "AuraBot",
   "permissions": [
     "storage",
