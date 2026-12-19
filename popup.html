@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/48.png" alt="" width="32" height="32">
+      <div>
+        <h1>MuteBot</h1>
+        <p class="by">by AuraBot</p>
+      </div>
+    </div>
+    <label class="switch big" title="Turn MuteBot on or off">
+      <input type="checkbox" id="enabled"><span></span>
+    </label>
+  </header>
+
+  <div class="status" id="status">
+    <span class="dot"></span><span id="statusText">Muting the noise</span>
+  </div>
+  <div class="counter" id="counter" hidden><strong id="count">0</strong> <span id="countLabel">comments muted on this page</span></div>
+
+  <section>
+    <h2>What to mute</h2>
+    <div class="row">
+      <div><b>Comments &amp; replies</b><small>See the post, skip the opinions</small></div>
+      <label class="switch"><input type="checkbox" id="comments"><span></span></label>
+    </div>
+    <div class="row">
+      <div><b>Likes, views &amp; counts</b><small>Judge it yourself, not by the numbers</small></div>
+      <label class="switch"><input type="checkbox" id="counts"><span></span></label>
+    </div>
+    <div class="row" id="botsRow">
+      <div><b>Bot filter</b><small>When comments are on, hide accounts with no profile picture</small></div>
+      <label class="switch"><input type="checkbox" id="bots"><span></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where</h2>
+    <div class="sites" id="sites"></div>
+  </section>
+
+  <footer>Free forever. No ads. No tracking. No account.<br><em>Your internet. Your rules.</em></footer>
+  <script src="popup.js"></script>
+</body>
+</html>
