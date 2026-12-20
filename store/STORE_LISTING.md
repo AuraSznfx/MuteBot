@@ -1,5 +1,7 @@
 # Chrome Web Store listing (copy and paste)
 
+Dec 20 2026: description rewritten after the Dec 19 "Keyword Spam" rejection (no lists of site names anywhere in the description).
+
 **Name:** MuteBot: Hide Comments, Likes and Rabbit Holes
 
 **Summary (132 chars max):**
@@ -15,16 +17,15 @@ MuteBot lets you see the content without the noise.
 It hides comment sections, replies, likes and view counts on the sites you scroll every day, so you can watch, read and decide for yourself without thousands of strangers' opinions and numbers in your face.
 
 WHAT IT MUTES
-- Comments and replies on YouTube, Instagram, Threads, Facebook, LinkedIn, Reddit, TikTok, X, Pinterest, Medium and Substack
-- Live chat on YouTube, Twitch and Kick
-- Comment sections on major news sites (CNN, Fox News, NY Post, Daily Mail, USA Today, The Guardian, Yahoo News and more)
-- Likes, views, reposts and subscriber counts
+- Comment sections and reply threads on the social, video and news sites you use most
+- Live chat on streaming pages
+- Likes, views, reposts and follower counts
 - Bot filter: if you keep comments on, hide accounts with no profile picture
 
 KIDS MODE (PARENT PIN)
 One switch for a calmer, safer internet for your kids:
 - No comment sections or live chats
-- YouTube with no Shorts, no suggested videos and autoplay off, so they watch what they came for and stop
+- Videos with no short-video shelves, no suggested videos and autoplay off, so they watch what they came for and stop
 - Swear words turned into dots
 - Settings locked behind your PIN
 
