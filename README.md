@@ -6,6 +6,8 @@ MuteBot is a free Chrome extension that hides comments, replies and like/view co
 
 Free forever. No ads. No tracking. No account.
 
+**[Add MuteBot to Chrome](https://chromewebstore.google.com/detail/mutebot/begempkgjmhkmjachdkcpejfljdmcfij)** (Chrome Web Store)
+
 <p align="center"><img src="docs/popup.png" width="300" alt="MuteBot popup"> &nbsp; <img src="docs/kids.png" width="300" alt="MuteBot Kids Mode"></p>
 
 ## What it does
@@ -41,13 +43,16 @@ Social sites change their pages often, so rules get updated over time.
 
 MuteBot runs entirely inside your browser. It does not collect or send any data, and it has no analytics or ads. It saves your switches (and your parent PIN, only as a one-way hash) with Chrome's own extension storage. It runs only on the sites listed above and on sites you add yourself, each with your permission. Full policy: [PRIVACY.md](PRIVACY.md).
 
-## Install (developer mode, before the Chrome Web Store listing)
+## Install
+
+**[Get MuteBot on the Chrome Web Store](https://chromewebstore.google.com/detail/mutebot/begempkgjmhkmjachdkcpejfljdmcfij)**, click **Add to Chrome**, then pin it from the puzzle-piece menu.
+
+### Developer mode (for testing changes)
 
 1. Download or clone this folder.
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and pick the `MuteBot` folder.
-5. Pin MuteBot from the puzzle-piece menu.
 
 ## How it works
 
